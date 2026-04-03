@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h2>💰 Expense Tracker</h2>
+    <a href="/logout" class="logout-btn">Sign Out</a>
+</div>
+
+<div class="container">
+
+    <!-- TOP -->
+    <div class="grid">
+
+        <div class="card">
+            <h2>₹<%= balance %></h2>
+            <p>Income: ₹<%= income %></p>
+            <p>Expense: ₹<%= expense %></p>
+        </div>
+
+        <div class="card">
+            <canvas id="pieChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- ADD FORM (❌ CATEGORY REMOVED) -->
+    <div class="card">
+        <form method="POST" action="/transactions">
+            <input name="title" placeholder="Title" required>
+            <input name="amount" type="number" placeholder="Amount" required>
+            <input name="date" type="date" required>
+
+            <select name="type">
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+
+            <button class="add-btn">Add</button>
+        </form>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="card">
+        <h3>Transactions</h3>
+
+        <% transactions.forEach(t => { %>
+            <div class="transaction">
+                <p><%= t.title %> - ₹<%= t.amount %></p>
+
+                <div>
+                    <form method="GET" action="/transactions/<%= t._id %>/edit" style="display:inline;">
+                        <button class="edit-btn">Edit</button>
+                    </form>
+
+                    <form method="POST" action="/transactions/<%= t._id %>?_method=DELETE" style="display:inline;">
+                        <button class="delete-btn">Delete</button>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+
+    <!-- ✅ MONTHLY CHART -->
+    <div class="card">
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+</div>
+
+<!-- DATA -->
+<div id="chartData"
+     data-income="<%= income %>"
+     data-expense="<%= expense %>"
+     data-monthly-income='<%- JSON.stringify(monthlyIncome) %>'
+     data-monthly-expense='<%- JSON.stringify(monthlyExpense) %>'>
+</div>
+
+<!-- SCRIPT -->
+<script>
+window.onload = function () {
+
+    const dataDiv = document.getElementById("chartData");
+
+    let income = Number(dataDiv.dataset.income);
+    let expense = Number(dataDiv.dataset.expense);
+
+    let monthlyIncome = JSON.parse(dataDiv.dataset.monthlyIncome);
+    let monthlyExpense = JSON.parse(dataDiv.dataset.monthlyExpense);
+
+    // PIE
+    new Chart(document.getElementById("pieChart"), {
+        type: 'pie',
+        data: {
+            labels: ['Income','Expense'],
+            datasets: [{
+                data: [income, expense],
+                backgroundColor: ['#00cec9','#0984e3']
+            }]
+        }
+    });
+
+    // MONTHS COMBINE
+    let months = Array.from(new Set([
+        ...Object.keys(monthlyIncome),
+        ...Object.keys(monthlyExpense)
+    ]));
+
+    let incomeData = months.map(m => monthlyIncome[m] || 0);
+    let expenseData = months.map(m => monthlyExpense[m] || 0);
+
+    // BAR CHART (🔥 BOTH)
+    new Chart(document.getElementById("monthlyChart"), {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: "Income",
+                    data: incomeData,
+                    backgroundColor: "#00cec9"
+                },
+                {
+                    label: "Expense",
+                    data: expenseData,
+                    backgroundColor: "#ff7675"
+                }
+            ]
+        }
+    });
+
+};
+</script>
+</body>
+</html>

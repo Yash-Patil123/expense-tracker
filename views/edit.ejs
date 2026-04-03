@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit</title>
+    <link rel="stylesheet" href="/dashboard.css">
+</head>
+
+<body>
+
+<div class="navbar">
+    <h2>Edit Transaction</h2>
+    <a href="/dashboard" class="logout-btn">Back</a>
+</div>
+
+<div class="container">
+
+<div class="card">
+
+<form method="POST" action="/transactions/<%= transaction._id %>?_method=PUT">
+    
+    <input name="title" value="<%= transaction.title %>" required>
+    
+    <input name="amount" type="number" value="<%= transaction.amount %>" required>
+    
+    <input name="date" type="date"
+           value="<%= transaction.date.toISOString().split('T')[0] %>" required>
+
+    <select name="type">
+        <option value="income" <%= transaction.type === "income" ? "selected" : "" %>>Income</option>
+        <option value="expense" <%= transaction.type === "expense" ? "selected" : "" %>>Expense</option>
+    </select>
+
+    <button class="add-btn">Update</button>
+
+</form>
+
+</div>
+
+</div>
+
+</body>
+</html>
